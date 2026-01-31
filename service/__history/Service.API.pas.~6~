@@ -1,0 +1,46 @@
+unit Service.API;
+
+interface
+
+uses
+  System.Generics.Collections, Model.Paises, System.JSON, REST.JSON,
+  System.SysUtils, System.Classes, Rest.Client, Rest.Types;
+
+type
+  TApiService = class
+  private
+    FRestClient: TRESTClient;
+    FRestRequest: TRestRequest;
+    FRestResponse: TRestResponse;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    function ObterDadoPais: TObjectList<TPaisesModel>;
+  end;
+
+implementation
+
+{ TApiService }
+
+constructor TApiService.Create;
+begin
+  FRestClient := TRESTClient.Create('https://jsonplaceholder.typicode.com');
+  FRestRequest := TRESTRequest.Create(nil);
+  FRestResponse := TRESTResponse.Create(nil);
+
+  FRestRequest.Client := FRestClient;
+  FRestRequest.Response := FRestResponse;
+
+end;
+
+destructor TApiService.Destroy;
+begin
+  FRestResponse.Free;
+  FRestRequest.Free;
+  FRestClient.Free;
+  inherited;
+end;
+
+
+
+end.

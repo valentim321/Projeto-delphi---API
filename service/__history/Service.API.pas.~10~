@@ -1,0 +1,116 @@
+unit Service.API;
+
+interface
+
+uses
+  System.Generics.Collections,
+  Model.Paises,
+  System.JSON,
+  System.SysUtils,
+  System.Classes,
+  REST.Client,
+  REST.Types;
+
+type
+  TApiService = class
+  private
+    FRestClient: TRESTClient;
+    FRestRequest: TRESTRequest;
+    FRestResponse: TRESTResponse;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    function ObterDadoPais(const APais: string): TObjectList<TPaisesModel>;
+  end;
+
+implementation
+
+{ TApiService }
+
+constructor TApiService.Create;
+begin
+  FRestClient := TRESTClient.Create('https://restcountries.com/v3.1');
+  FRestRequest := TRESTRequest.Create(nil);
+  FRestResponse := TRESTResponse.Create(nil);
+
+  FRestRequest.Client := FRestClient;
+  FRestRequest.Response := FRestResponse;
+end;
+
+destructor TApiService.Destroy;
+begin
+  FRestResponse.Free;
+  FRestRequest.Free;
+  FRestClient.Free;
+  inherited;
+end;
+
+function TApiService.ObterDadoPais(const APais: string): TObjectList<TPaisesModel>;
+var
+  JsonRoot: TJSONValue;
+  JsonArray: TJSONArray;
+  JsonObj: TJSONObject;
+  JsonItem: TJSONValue;
+  Pais: TPaisesModel;
+  NameObj: TJSONObject;
+  CapitalArray: TJSONArray;
+begin
+  Result := TObjectList<TPaisesModel>.Create(True);
+
+  try
+    FRestRequest.Resource := 'name/' + APais;
+    FRestRequest.Method := rmGET;
+    FRestRequest.Execute;
+
+    if FRestResponse.StatusCode <> 200 then
+      raise Exception.CreateFmt(
+        'Erro na requisição (%d): %s',
+        [FRestResponse.StatusCode, FRestResponse.StatusText]
+      );
+
+    JsonRoot := TJSONObject.ParseJSONValue(FRestResponse.Content);
+    if not (JsonRoot is TJSONArray) then
+      raise Exception.Create('Resposta da API não é um array JSON válido');
+
+    JsonArray := JsonRoot as TJSONArray;
+    try
+      for JsonItem in JsonArray do
+      begin
+        if not (JsonItem is TJSONObject) then
+          Continue;
+
+        JsonObj := JsonItem as TJSONObject;
+        Pais := TPaisesModel.Create;
+
+        // name.common
+        if JsonObj.TryGetValue<TJSONObject>('name', NameObj) then
+          if NameObj.TryGetValue<string>('common', Pais.Name) then;
+
+        // capital[0]
+        if JsonObj.TryGetValue<TJSONArray>('capital', CapitalArray) then
+          if CapitalArray.Count > 0 then
+            Pais.Capital := CapitalArray.Items[0].Value;
+
+        // region
+        JsonObj.TryGetValue<string>('region', Pais.Region);
+
+        // population
+        JsonObj.TryGetValue<Int64>('population', Pais.Population);
+
+        Result.Add(Pais);
+      end;
+    finally
+      JsonArray.Free;
+    end;
+
+  except
+    on E: Exception do
+    begin
+      Result.Free;
+      raise Exception.Create('Falha ao obter países: ' + E.Message);
+    end;
+  end;
+end;
+
+end.
+

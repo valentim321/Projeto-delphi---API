@@ -1,0 +1,22 @@
+unit Model.Paises;
+
+interface
+
+type
+  TPaisesModel = class
+  private
+    FName: string;
+    Fcapital: string;
+    Fregion: string;
+    Fpopulation: string;
+    Fcurrencies: string;
+  public
+    property Name: string read FName write FName;
+    property capital: string read Fcapital write Fcapital;
+    property region: string read Fregion write Fregion;
+    property population: string read Fpopulation write Fpopulation;
+    property currencies: string read Fcurrencies write Fcurrencies;
+    end;
+implementation
+
+end.

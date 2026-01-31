@@ -1,0 +1,51 @@
+unit TelaPrincipal;
+
+interface
+
+uses
+  UBtnCustom,
+  Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls,
+  Vcl.Imaging.pngimage, Vcl.Buttons;
+
+type
+  TTfrmPrincipal = class(TForm)
+    pnlPrincipal: TPanel;
+    pnlHeader: TPanel;
+    lblTitle: TLabel;
+    imgGlobo: TImage;
+    pnlBody: TPanel;
+    pnlHeaderSearch: TPanel;
+    lblSearch: TLabel;
+    imgLupa: TImage;
+    edtSearchCountry: TEdit;
+    myspdbtnConsult: TMySpeedButton;
+    pnlSearchCountry: TPanel;
+    procedure Formshow(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
+  private
+    { Private declarations }
+  public
+    { Public declarations }
+  end;
+
+var
+  TfrmPrincipal: TTfrmPrincipal;
+
+implementation
+
+{$R *.dfm}
+
+procedure TTfrmPrincipal.FormCreate(Sender: TObject);
+begin
+  edtSearchCountry.AutoSize := False;
+  edtSearchCountry.Height := Abs(edtSearchCountry.Font.Height) + 20;
+  edtSearchCountry.Align := alBottom;
+end;
+
+procedure TTfrmPrincipal.FormShow(Sender: TObject);
+begin
+  lblTitle.Font.Style := [fsBold];
+end;
+
+end.

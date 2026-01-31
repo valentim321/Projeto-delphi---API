@@ -1,0 +1,23 @@
+unit Service.API;
+
+interface
+
+uses
+  System.Generics.Collections, System.JSON, REST.JSON,
+  System.SysUtils, System.Classes, Rest.Client, Rest.Types;
+
+type
+  TApiService = class
+  private
+    FRestClient: TRESTClient;
+    FRestRequest: TRestRequest;
+    FRestResponse: TRestResponse;
+  public
+    constructor Create;
+    destructor Destroy; override;
+    function ObterDadoPais: TObjectList<TPaisesModel>;
+  end;
+
+implementation
+
+end.
